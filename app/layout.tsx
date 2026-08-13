@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { Space_Grotesk, Inter, JetBrains_Mono } from 'next/font/google';
 import { Toaster } from 'sonner';
+import { Analytics } from '@vercel/analytics/next';
 import './globals.css';
 
 const display = Space_Grotesk({
@@ -51,6 +52,7 @@ export default function RootLayout({
       <body className={`${display.variable} ${body.variable} ${mono.variable} font-body`}>
         {children}
         <Toaster position="bottom-center" richColors closeButton />
+        <Analytics />
       </body>
     </html>
   );
