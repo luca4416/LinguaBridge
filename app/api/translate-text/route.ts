@@ -5,6 +5,28 @@ import { NextRequest, NextResponse } from 'next/server';
 // Risposta: { translatedText: string, detectedSourceLang?: string }
 
 const DEEPL_API_URL = 'https://api-free.deepl.com/v2/translate';
+// Limite giornaliero semplice per IP (protezione base contro abusi)
+const DAILY_LIMIT = 2000;
+const usage = new Map<string, { count: number; date: string }>();
+
+function getClientIp(req: NextRequest): string {
+  const forwarded = req.headers.get('x-forwarded-for');
+  return forwarded ? forwarded.split(',')[0].trim() : 'unknown';
+}
+
+function checkAndUpdateUsage(ip: string, chars: number): boolean {
+  const today = new Date().toISOString().slice(0, 10);
+  const entry = usage.get(ip);
+  if (!entry || entry.date !== today) {
+    usage.set(ip, { count: chars, date: today });
+    return true;
+  }
+  if (entry.count + chars > DAILY_LIMIT) {
+    return false;
+  }
+  entry.count += chars;
+  return true;
+}
 // Nota: se hai un piano DeepL Pro, usa https://api.deepl.com/v2/translate
 
 export async function POST(req: NextRequest) {
@@ -17,7 +39,13 @@ export async function POST(req: NextRequest) {
     if (!targetLang) {
       return NextResponse.json({ error: 'Il campo "targetLang" è obbligatorio.' }, { status: 400 });
     }
-    if (text.length > 5000) {
+    const ip = getClientIp(req);
+    if (!checkAndUpdateUsage(ip, text.length)) {
+      return NextResponse.json(
+        { error: `Hai raggiunto il limite giornaliero di ${DAILY_LIMIT} caratteri. Riprova domani.` },
+        { status: 429 }
+      );
+    }if (text.length > 5000) {
       return NextResponse.json({ error: 'Testo troppo lungo (max 5000 caratteri).' }, { status: 413 });
     }
 
