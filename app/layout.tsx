@@ -25,6 +25,9 @@ export const metadata: Metadata = {
   title: 'LinguaBridge — Traduzione istantanea di testi e documenti',
   description:
     'Traduci testo e documenti (PDF, DOCX, PPTX) in oltre 30 lingue, mantenendo la formattazione originale.',
+  verification: {
+    google: 'ZBLM_M82jeg0Z2PyH-oh--dF7Djrf79RhCMQSPXoCG4',
+  },
 };
 
 // Script inline per applicare il tema prima dell'idratazione (evita flash)
